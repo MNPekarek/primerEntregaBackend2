@@ -1,12 +1,10 @@
-import { UserManager } from "../manager/userManager.js";
-
-const userManager = new UserManager();
+import { usuarioService } from "../services/UsuarioService.js";
 
 export const crearUsuario = async (req, res) => {
   try {
-    const nuevoUsuario = await userManager.crearUsuario(req.body);
-    res.status(201).json(nuevoUsuario);
+    const nuevoUsuario = await usuarioService.registrar(req.body);
+    res.status(201).json({ status: "success", payload: nuevoUsuario });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ status: "error", message: error.message });
   }
 };

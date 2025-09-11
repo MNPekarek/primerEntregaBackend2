@@ -1,0 +1,36 @@
+<div style="max-width: 600px; margin: auto; padding: 20px;">
+  <h1>🎟️ Ticket de compra</h1>
+
+  <p><strong>Código:</strong> {{ticket.code}}</p>
+  <p><strong>Total:</strong> ${{ticket.amount}}</p>
+  <p><strong>Comprador:</strong> {{ticket.purchaser}}</p>
+  <p><strong>Fecha:</strong> {{ticket.purchase_datetime}}</p>
+
+  <p>Procesados: {{productosProcesados.length}}</p>
+
+  {{#if productosProcesados}}
+  <h3>🛒 Productos procesados:</h3>
+  <ul>
+    {{#each productosProcesados}}
+      <li>
+        {{title}} — {{quantity}} x ${{price}} = ${{multiply quantity price}}
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <p>No se procesó ningún producto.</p>
+{{/if}}
+
+  {{#if productosNoProcesados.length}}
+    <h3>⚠️ Productos no procesados por falta de stock:</h3>
+    <ul>
+      {{#each productosNoProcesados}}
+        <li>{{this}}</li>
+      {{/each}}
+    </ul>
+  {{/if}}
+
+  <a href="/" style="display: inline-block; margin-top: 20px;">← Volver a la tienda</a>
+</div>
+
+<script src="/js/ticket.js"></script>

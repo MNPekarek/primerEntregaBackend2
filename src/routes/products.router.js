@@ -1,177 +1,91 @@
-import express from "express"
-import Product from "../models/product.model.js";
+import express from "express";
+import passport from "passport";
+import { productoService } from "../services/ProductoService.js";
+import { validarRol } from "../middleware/rol.middleware.js";
 
-const productRouter = express.Router();
+const router = express.Router();
 
-// /api/products
+// GET - Listar productos
+router.get("/", async (req, res) => {
+  try {
+    const { limit = 10, page = 1 } = req.query;
+    const data = await productoService.listarProductos({ limit, page });
+    const products = data.docs;
+    delete data.docs;
 
-// GET - Obtener datos
-productRouter.get("/", async(req, res)=> {
-    try {
-        const { limit = 10, page = 1 } = req.query;
-        const data = await Product.paginate({}, { limit , page });  
-        const products = data.docs;  
-        delete data.docs;
-
-        res.status(200).json({ status: "success", payload: products, ...data });
-    } catch (error) {
-        res.status(500).json({ status: "error", message: "Error al recuperar los productos" })    
-    }
+    res.status(200).json({ status: "success", payload: products, ...data });
+  } catch (error) {
+    res.status(500).json({ status: "error", message: error.message });
+  }
 });
 
-// GET
-// Obtener datos por id
-productRouter.get("/:pid", async(req, res)=>{
-    try {
-        const pid = req.params.pid;    
-        const product = await Product.findById(pid);
-
-        res.status(200).json({ status: "success", payload: product });
-        
-    } catch (error) {
-        res.status(500).json({ status: "error", message: "Error al recuperar el producto" })        
-    }
+// GET - Por ID
+router.get("/:pid", async (req, res) => {
+  try {
+    const product = await productoService.obtenerProductoPorId(req.params.pid);
+    res.status(200).json({ status: "success", payload: product });
+  } catch (error) {
+    res.status(500).json({ status: "error", message: error.message });
+  }
 });
 
-// Obtener datos por categoria
-productRouter.get("/category/:category", async(req, res)=>{
-    try {
-        const { limit = 10, page = 1 } = req.query;
-        const category = req.params.category;         
-        const query = category ? { category } : {};
-        
-        const data = await Product.paginate(query, { limit, page });
-        const products = data.docs;
-        delete data.docs;
+// GET - Por categoría
+router.get("/category/:category", async (req, res) => {
+  try {
+    const { limit = 10, page = 1 } = req.query;
+    const data = await productoService.listarPorCategoria(req.params.category, { limit, page });
+    const products = data.docs;
+    delete data.docs;
 
-        if(!products) return res.status(404).json({ status: "error", message: "Categoria no encontrada"})
-
-        res.status(200).json({ status: "success", payload: products });
-        
-    } catch (error) {
-        res.status(500).json({ status: "error", message: "Error al recuperar los productos por categoria" })        
-    }
+    res.status(200).json({ status: "success", payload: products, ...data });
+  } catch (error) {
+    res.status(500).json({ status: "error", message: error.message });
+  }
 });
 
-
-// POST
-productRouter.post("/", async(req, res) => {
+// POST - Crear producto 
+router.post(
+  "/",
+  passport.authenticate("current", { session: false }),
+  validarRol(["admin"]),
+  async (req, res) => {
     try {
-        const { title, description, code, price, stock, category } = req.body;
-
-        const product = new Product({ title, description, code, price, stock, category });
-        await product.save();
-
-        res.status(201).json({ status : "success", payload: product })
+      const product = await productoService.crearProducto(req.body);
+      res.status(201).json({ status: "success", payload: product });
     } catch (error) {
-        res.status(500).json({ status: "error", message: "Error al añadir un nuevo producto" });         
+      res.status(500).json({ status: "error", message: error.message });
     }
-});
+  }
+);
 
-// PUT
-productRouter.put("/:pid", async(req, res)=>{
+// PUT - Actualizar producto 
+router.put(
+  "/:pid",
+  passport.authenticate("current", { session: false }),
+  validarRol(["admin"]),
+  async (req, res) => {
     try {
-        const pid = req.params.pid;
-        const updatedData = req.body;
-
-        const updateProduct = await Product.findByIdAndUpdate(pid, updatedData, {new: true, runValidators: true });
-        if(!updateProduct) return res.status(404).json({ status: "error", message: "Producto no encontrado"});
-
-        res.status(200).json({ status: "success", payload: updateProduct});
+      const updated = await productoService.actualizarProducto(req.params.pid, req.body);
+      res.status(200).json({ status: "success", payload: updated });
     } catch (error) {
-        res.status(500).json({ status: "error", message: "Error al editar el producto" });  
+      res.status(500).json({ status: "error", message: error.message });
     }
-})
+  }
+);
 
-// DELETE
-productRouter.delete("/:pid", async(req, res)=> {
+// DELETE - Eliminar producto 
+router.delete(
+  "/:pid",
+  passport.authenticate("current", { session: false }),
+  validarRol(["admin"]),
+  async (req, res) => {
     try {
-        const pid = req.params.pid;
-
-        const deleteProduct = await Product.findByIdAndDelete(pid);
-        if(!deleteProduct) return res.status(404).json({ status: "error", message: " Producto no encontrado"})
-        res.status(200).json({ status: "success", payload: deleteProduct });        
+      const deleted = await productoService.eliminarProducto(req.params.pid);
+      res.status(200).json({ status: "success", payload: deleted });
     } catch (error) {
-        res.status(500).json({ status: "error", message: "Error al borrar un producto" });         
-    }    
-});
+      res.status(500).json({ status: "error", message: error.message });
+    }
+  }
+);
 
-export default productRouter;
-
-
-
-
-
-
-
-
-
-
-
-
-// import ProductManager from "../ProductManager.js";
-
-
-// const productManager = new ProductManager("./src/data/products.json");
-
-// /api/products
-
-// GET - Obtener datos
-// app.get("/api/products", async(req, res)=> {
-//     try {
-//         const products = await productManager.getProducts();
-        
-//         res.status(200).json({ status: "success", products });
-//     } catch (error) {
-//         res.status(500).json({ status: "error" });        
-//     }
-// });
-
-// GET
-// Obtener datos por id
-// app.get("/api/products/:pid", async(req, res)=>{
-//     const pid = parseInt(req.params.pid);
-
-//     const product = await productManager.getProductsById(pid);
-//     res.status(200).json({ product, message: "Producto por Id "});
-// });
-
-
-// POST
-// app.post("/api/products", async(req, res) => {
-//     try {
-//         const newProduct = req.body;        
-//         const products = await productManager.addProducts(newProduct);
-//         res.status(201).json({ status : "success", products })
-//     } catch (error) {
-//         res.status(500).json({ status: "error" });         
-//     }
-// });
-
-// PUT
-// app.put("/api/products/:pid", async(req, res)=>{
-//     try {
-//         const productId = req.params.pid;
-//         const updatedData = req.body;
-
-//         const products = await productManager.updateProductByID(productId, updatedData);
-//         res.status(200).json({ status: "success", products});
-//     } catch (error) {
-//         res.status(500).json({ status: "error" });  
-//     }
-// })
-
-// app.listen(8080, ()=> {
-//     console.log("Servidor iniciado en el puerto 8080")
-// });
-
-// DELETE
-// app.delete("/api/products/:pid", async(req, res)=> {
-//     try {
-//         const productId = req.params.pid;
-//         const products = await productManager.deleteProductById(productId);
-//         res.status(200).json({ status: "success", products });        
-//     } catch (error) {
-//         res.status(500).json({ status: "error" });         
-//     }    
-// });
+export default router;

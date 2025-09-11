@@ -1,28 +1,28 @@
-<div>
-  <h1>Lista de productos</h1>
-  <div><a id="buttonCart" href="/cart">Ver Carrito</a></div>
-
-  <div class="card-container">
-    {{#each products}}
-      <div class="card">
-        <img src="{{this.image}}" alt="{{this.title}}">
-        <div class="card-body">
-          <h2 class="card-title">{{this.title}}</h2>
-          <p class="card-description">{{this.description}}</p>
-          <p class="card-price">${{this.price}}</p>
-          <button id="buttonAgregar" onclick="addToCart('{{this._id}}', '{{this.title}}')">Agregar al Carrito</button>
-        </div>
-      </div>
-    {{/each}}
+<nav style="background-color: #333; color: white; padding: 10px; display: flex; justify-content: space-between;">
+  <div>
+    <a href="/" style="color: white; text-decoration: none; margin-right: 15px;">🏠 Inicio</a>
+    <a href="/cart" style="color: white; text-decoration: none;">🛒 Carrito</a>
   </div>
 
-  <div class="pagination">
-    {{#each links}}
-      <a href="{{this.link}}" class="page-link" >{{this.text}}</a>
-    {{/each}}
+  <div>
+    {{#if user}}
+      <span>👤 {{user.first_name}}</span>
+      <a href="/perfil" style="color: white; text-decoration: none; margin-left: 15px;">Ver perfil</a>
+            
+    {{else}}
+      <a href="/login" style="color: white; text-decoration: none;">Iniciar sesión</a>
+    {{/if}}
   </div>
-</div>
+  
+  {{#if user}}
+  <p>Bienvenido, {{user.first_name}} 👋</p>
+{{else}}
+  <p style="color: gray;">No has iniciado sesión</p>
+{{/if}}
+</nav>
 
+<div style="padding: 20px;"><h1>🛍️ Lista de productos</h1>
+<div class="card-container" style="display: flex; flex-wrap: wrap; gap: 20px;">{{#each products}}<div class="card" style="border: 1px solid #ccc; padding: 10px; width: 200px;"><img src="{{this.image}}" alt="{{this.title}}" style="width: 100%; height: auto;"><h3>{{this.title}}</h3><p>{{this.description}}</p><p><strong>${{this.price}}</strong></p><button onclick="addToCart('{{this._id}}', '{{this.title}}')">Agregar al carrito</button></div>{{/each}}</div>
+<div class="pagination" style="margin-top: 20px;">{{#each links}}<a href="{{this.link}}" style="margin-right: 10px;">{{this.text}}</a>{{/each}}</div></div>
 <div id="notification" class="notification hidden"></div>
-
 <script src="/js/home.js"></script>

@@ -2,7 +2,7 @@ import passport from "passport";
 import passportJwt from "passport-jwt";
 import local from "passport-local";
 import bcrypt from "bcrypt";
-import { usuariosModelo } from "../models/user.model.js";
+import { usuariosModelo } from "../DAO/models/user.model.js";
 
 const buscarToken = (req) => {
   let token = null;
@@ -23,8 +23,12 @@ export const iniciarPassport = () => {
       },
       async (contenidoToken, done) => {
         try {
-          // return done(null, false)   // fallo en la validacion
-          return done(null, contenidoToken); // todo OK
+          const usuario = await usuariosModelo
+            .findOne({ email: contenidoToken.email })
+            .lean();
+          if (!usuario) return done(null, false);
+          console.log("Usuario autenticado:", usuario.email);
+          return done(null, usuario);
         } catch (error) {
           return done(error); // error
         }
@@ -41,8 +45,10 @@ export const iniciarPassport = () => {
       async (username, password, done) => {
         try {
           console.log("passport...!!!");
-          let usuario = await usuariosModelo.findOne({ email: username }).lean();
-          
+          let usuario = await usuariosModelo
+            .findOne({ email: username })
+            .lean();
+
           if (!usuario) return done(null, false); // fallo en la validacion
 
           if (!bcrypt.compareSync(password, usuario.password)) {
@@ -58,14 +64,3 @@ export const iniciarPassport = () => {
     )
   );
 };
-
-// import passport from 'passport';
-
-// router.post('/login', passport.authenticate('login', {
-//   failureRedirect: '/error-login',
-//   successRedirect: '/perfil'
-// }));
-
-// router.get('/perfil', passport.authenticate('current', { session: false }), (req, res) => {
-//   res.send(`Hola ${req.user.email}`);
-// });

@@ -1,12 +1,20 @@
 import mongoose from "mongoose";
 
-const connectMongoDB = async() => {
-    try {
-       await mongoose.connect("mongodb+srv://coder:coderpass@ecommerce-cluster.3w20xtd.mongodb.net/myEcommerce?retryWrites=true&w=majority&appName=ecommerce-cluster");
-       console.log("Conectado con MongoDB!")
-    } catch (error) {
-        console.log("Error al conectar MongoDB")
+export class Singleton{
+    static #conexion=null
+
+    constructor(url){
+        mongoose.connect(url)
+    }
+
+    static conectarDB(url){
+        if(this.#conexion){
+            console.log(`Conexión previamente establecida...`)
+            return this.#conexion
+        }
+
+        this.#conexion = new Singleton(url)
+        console.log(`DB online`)
+        return this.#conexion
     }
 }
-
-export default connectMongoDB;
